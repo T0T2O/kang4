@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>漢字書き順マスター【4年生】完全版</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --accent: #ff4d4d;
+            --success: #48bb78;
+            --bg: #f8fafc;
+        }
+        body {
+            font-family: "Helvetica Neue", Arial, Meiryo, sans-serif;
+            background: var(--bg);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; margin: 0; padding: 10px; box-sizing: border-box;
+        }
+        #app {
+            background: white; padding: 1.5rem; border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+            width: 100%; max-width: 450px; text-align: center;
+        }
+        .title-banner {
+            background: #fbd38d; color: #744210; font-weight: bold;
+            padding: 10px 30px; border-radius: 50px; display: inline-block;
+            margin-bottom: 20px; font-size: 1.3rem; box-shadow: 0 6px #ed8936;
+        }
+        .progress { font-size: 1.2rem; font-weight: bold; color: #4a5568; margin-bottom: 10px; }
+        .timer-bar-container { background: #e2e8f0; height: 12px; border-radius: 6px; margin-bottom: 20px; overflow: hidden; }
+        .timer-bar { background: var(--accent); height: 100%; width: 100%; transition: width 0.1s linear; }
+        
+        .kanji-box {
+            background: #ffffff; border: 4px solid #cbd5e0;
+            width: 280px; height: 280px; margin: 0 auto 20px auto;
+            border-radius: 24px; position: relative;
+            display: flex; justify-content: center; align-items: center;
+            background-image: linear-gradient(#e2e8f0 1px, transparent 1px), linear-gradient(90deg, #e2e8f0 1px, transparent 1px);
+            background-size: 50% 50%; background-position: center;
+        }
+        .kanji-svg { width: 95%; height: 95%; }
+        
+        .question-text { font-size: 1.3rem; font-weight: bold; margin-bottom: 20px; color: #1a202c; line-height: 1.7; }
+        .target-label { color: var(--accent); border-bottom: 3px solid var(--accent); }
+        
+        .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .btn-choice {
+            background: #f8fafc; border: 3px solid #e2e8f0; padding: 18px; font-size: 1.5rem; font-weight: bold;
+            border-radius: 20px; cursor: pointer; transition: all 0.2s; box-shadow: 0 6px 0 #cbd5e0;
+        }
+        .btn-choice:active { transform: translateY(3px); box-shadow: 0 3px 0 #cbd5e0; }
+        .btn-choice.correct { background: #c6f6d5 !important; border-color: #48bb78 !important; box-shadow: 0 6px 0 #38a169 !important; }
+        .btn-choice.wrong { background: #fed7d7 !important; border-color: #f56565 !important; box-shadow: 0 6px 0 #e53e3e !important; }
+        
+        #feedback { font-size: 1.8rem; font-weight: bold; min-height: 2.5rem; margin-bottom: 15px; }
+        .explanation { background: #fffaf0; border-left: 8px solid #ed8936; padding: 15px; border-radius: 12px; text-align: left; line-height: 1.8; font-size: 1.05rem; }
+        .btn-next { background: var(--primary); color: white; border: none; padding: 20px; font-size: 1.5rem; font-weight: bold; border-radius: 45px; width: 100%; box-shadow: 0 8px 0 #3182ce; margin-top: 20px; cursor: pointer; }
+        .hidden { display: none !important; }
+        
+        /* 激しいおめでとう画面用スタイル */
+        #result-view {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(45deg, #ff6b6b, #ffd93d, #6bcf7f, #4d96ff, #ff6b9d, #a78bfa);
+            background-size: 400% 400%;
+            animation: gradientShift 2s ease infinite;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 9999;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        #result-view.hidden { display: none !important; }
+        
+        .result-content {
+            background: white; padding: 3rem; border-radius: 40px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.3);
+            text-align: center;
+            animation: bounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        @keyframes bounce {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        
+        .result-content h2 {
+            font-size: 3rem; margin: 0 0 10px 0;
+            animation: pulse 0.6s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+        
+        #final-score {
+            font-size: 5rem; color: var(--primary); margin: 20px 0;
+            animation: scoreJump 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        @keyframes scoreJump {
+            0% { transform: translateY(-100px) scale(0) rotateZ(-360deg); }
+            100% { transform: translateY(0) scale(1) rotateZ(0deg); }
+        }
+        
+        .confetti {
+            position: fixed; width: 10px; height: 10px;
+            pointer-events: none;
+        }
+        
+        .btn-next-result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; padding: 20px 40px;
+            font-size: 1.5rem; font-weight: bold; border-radius: 45px;
+            box-shadow: 0 8px 0 #5a3a8a; margin-top: 30px; cursor: pointer;
+            animation: slideUp 0.8s ease-out 0.3s both;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div id="start-view">
+        <div class="title-banner">📚 漢字書き順マスター 📚</div>
+        <h2>小学校4年生 完全版</h2>
+        <p>赤い線のところが何画目か当ててね。<br>全問正解したら、すごいことが起こる...！</p>
+        <button class="btn-next" onclick="startGame()">ゲームスタート！</button>
+    </div>
+
+    <div id="quiz-view" class="hidden">
+        <div class="progress">第 <span id="q-num">1</span> 問 / 10問中</div>
+        <div class="timer-bar-container"><div id="timer" class="timer-bar"></div></div>
+        <div class="kanji-box" id="kanji-target"></div>
+        <div class="question-text">この<span class="target-label">赤い線のところ</span>は、<br>何画目にかくでしょう？</div>
+        <div class="choices" id="choices-box"></div>
+        <div id="feedback"></div>
+        <div id="explanation-box" class="explanation hidden"></div>
+        <button id="next-btn" class="btn-next hidden" onclick="nextQuestion()">つぎへ すすむ</button>
+    </div>
+
+    <div id="result-view" class="hidden">
+        <div class="result-content">
+            <h2>🎉🎊🎉</h2>
+            <h1 id="final-score"></h1>
+            <p style="font-size: 2rem; font-weight: bold; color: #ff6b6b;">すごい！</p>
+            <button class="btn-next-result" onclick="location.reload()">もういちど 挑戦する！</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// animCJKのストロークパスデータ（自動生成）
+const kanjiDatabase = {"\u5909": {"target": 4, "expr": "\u300c\u5909\u300d\u306e4\u753b\u76ee\u306f\u3001\u4e0a\u306b\u3042\u308b\u300c\u4ea6\u300d\u306e\u53f3\u5074\u306e\u7e26\u7dda\u3067\u3059\u3002\u30cf\u30cd\u308b\u65b9\u5411\u306b\u6ce8\u610f\uff01", "paths": {"1": "M474 104C492 116 512 132 534 148C544 155 555 157 566 156C572 155 578 150 581 140C583 129 578 114 570 94C564 81 552 70 530 65C478 51 447 50 440 57C437 59 435 66 438 75C440 82 454 91 474 104Z", "2": "M581 251C624 248 660 242 782 235C790 234 800 234 806 223C810 215 798 207 782 196C754 177 715 177 657 190C525 217 378 230 219 242C196 243 193 252 210 267C228 283 254 295 288 293C318 290 367 278 404 274C429 271 429 271 441 269C477 264 493 262 537 258C566 253 566 253 581 251Z", "3": "M404 274C435 326 414 440 334 514C308 538 331 539 349 528C459 458 466 375 474 332C481 287 486 288 441 269C429 264 398 263 404 274Z", "4": "M604 333C604 268 625 270 581 251C567 245 531 244 537 258C552 289 551 347 555 444C555 452 551 459 546 463C542 465 516 463 476 459C453 456 457 461 475 471C507 489 535 516 558 532C563 535 573 535 581 528C602 509 612 475 611 435C609 398 604 367 604 333Z", "5": "M248 390C246 411 243 441 199 490C155 540 193 523 204 515C244 488 289 444 302 429C316 413 333 402 301 372C260 334 251 352 248 390Z", "6": "M679 370C707 400 739 436 773 480C782 492 790 501 801 505C805 506 811 503 817 498C825 490 825 472 820 444C814 418 791 394 748 372C719 357 696 348 682 341C675 337 672 338 671 347C670 355 672 363 679 370Z", "7": "M469 596C472 590 465 582 460 576C439 553 421 543 404 545C398 545 395 549 396 557C398 601 363 657 274 733C256 747 204 788 147 825C141 828 140 832 148 833C187 835 252 802 322 748C355 722 386 689 401 674C411 663 411 663 416 658C435 637 448 625 452 620C459 613 467 606 469 596Z", "8": "M506 787C444 845 359 871 254 895C244 897 241 899 247 906C251 910 263 914 282 913C350 908 399 896 440 883C476 871 502 855 541 823C554 811 564 797 574 783C599 742 613 720 629 681C637 659 648 643 662 634C672 626 673 616 663 605C651 592 635 580 615 570C602 563 588 562 573 569C546 581 515 590 479 595C475 595 471 595 469 596C459 598 443 617 452 620C468 628 489 629 513 624C529 620 546 616 562 613C574 610 579 615 579 628C578 664 561 710 533 754C525 765 516 777 506 787Z", "9": "M541 823C621 901 670 942 691 949C743 955 802 952 869 939C881 937 888 934 890 931C892 926 887 921 876 917C743 868 669 839 654 831C637 822 610 806 574 783C547 764 547 764 533 754C517 742 501 729 486 717C454 688 430 668 416 658C410 654 397 668 401 674C401 678 436 715 506 787C529 811 529 811 541 823Z"}}, "\u4e0d": {"target": 3, "expr": "\u300c\u4e0d\u300d\u306e3\u753b\u76ee\u306f\u3001\u4e2d\u5fc3\u304b\u3089\u5de6\u4e0b\u3078\u3068\u306f\u3089\u3046\u9577\u3044\u7dda\u3067\u3059\u3002", "paths": {"1": "M606 218C672 210 718 207 750 206C817 203 876 208 882 203C891 192 884 183 877 178C827 135 786 130 746 141C627 170 404 202 230 217C212 218 199 217 188 220C179 221 174 224 174 232C173 240 176 248 192 258C244 288 237 284 270 276C378 247 489 230 560 223C591 220 591 220 606 218Z", "2": "M560 223C564 272 533 333 508 368C483 403 483 403 470 420C370 556 231 652 111 735C105 739 102 743 112 744C162 743 373 615 484 483C521 439 521 439 539 417C579 368 618 305 644 285C649 280 652 273 652 268C650 258 647 250 639 242C629 230 618 223 606 218C592 212 560 208 560 223Z", "3": "M508 368C497 357 476 344 466 341C456 338 452 342 450 347C446 353 455 376 470 420C477 440 482 461 484 483C491 612 481 723 461 813C453 845 458 881 485 917C498 935 514 932 523 911C535 880 538 833 539 814C540 683 523 544 539 417C540 403 518 378 508 368Z", "4": "M632 503C698 553 771 616 850 692C862 704 873 713 884 716C890 717 895 712 901 705C908 694 907 675 897 645C880 597 791 539 631 471C623 467 620 469 620 479C619 488 624 496 632 503Z"}}, "\u5fc5": {"target": 2, "expr": "\u300c\u5fc5\u300d\u306e2\u753b\u76ee\u306f\u3001\u4e2d\u5fc3\u3092\u901a\u308b\u9577\u3044\u659c\u3081\u306e\u753b\u3067\u3059\u3002\u5fc3\u3068\u306f\u66f8\u304d\u9806\u304c\u9055\u3046\u306e\u3067\u6ce8\u610f\uff01", "paths": {"1": "M377 244C408 297 433 332 456 344C465 349 477 347 486 338C493 330 497 317 497 305C496 272 462 239 403 204C401 203 410 207 401 203C388 196 379 194 371 195C366 195 364 200 364 210C363 218 367 229 377 244Z", "2": "M392 686C330 737 266 780 151 839C138 845 136 851 148 854C158 856 181 854 211 846C272 828 368 779 431 725C447 711 463 696 478 681C567 580 613 471 673 283C685 244 696 222 709 205C718 190 715 180 705 170C668 137 642 121 618 125C606 127 600 134 605 148C616 181 625 220 608 283C568 423 516 551 432 648C419 661 406 674 392 686Z", "3": "M431 725C465 749 485 761 530 772C591 787 688 792 756 775C780 768 845 740 846 727C846 718 835 706 823 694C801 674 764 632 710 567C705 560 701 557 697 558C694 558 693 560 695 567C703 598 713 631 722 668C725 681 723 695 713 703C691 718 651 725 586 716C532 708 505 698 478 681C460 670 446 662 432 648C406 622 379 572 353 470C347 449 337 436 324 428C311 421 303 420 299 426C296 428 295 436 301 450C306 466 319 497 332 547C347 605 366 648 392 686C401 701 416 713 431 725Z", "4": "M173 434C160 486 143 536 124 585C112 612 116 637 133 660C140 671 152 673 166 661C181 647 190 626 198 601C209 562 213 525 212 494C210 468 209 446 200 430C196 422 190 420 186 421C179 422 174 427 173 434Z", "5": "M753 396C794 428 842 468 895 517C907 529 918 537 932 540C937 541 943 536 949 529C956 518 953 497 943 467C937 449 928 436 915 426C899 415 874 403 841 391C801 376 772 368 751 362C744 360 740 362 740 371C739 381 743 389 753 396Z"}}, "\u6210": {"target": 4, "expr": "\u300c\u6210\u300d\u306e4\u753b\u76ee\u306f\u3001\u53f3\u4e0a\u304b\u3089\u5927\u304d\u304f\u300c\u305d\u308a\u300d\u306a\u304c\u3089\u30cf\u30cd\u308b\u753b\u3067\u3059\u3002", "paths": {"1": "M303 374C271 353 246 344 229 347C214 349 214 358 225 374C241 397 248 447 239 572C231 686 173 784 108 851C98 860 90 865 89 871C87 875 92 879 100 878C224 846 286 668 294 583C296 561 296 561 297 550C299 518 304 425 310 408C312 397 312 381 303 374Z", "2": "M563 361C661 335 713 319 720 313C726 307 727 301 724 296C719 288 706 282 686 278C665 274 623 290 553 313C524 322 524 322 510 327C418 356 347 365 303 374C292 376 300 402 310 408C345 427 390 406 521 372C549 365 549 365 563 361Z", "3": "M294 583C311 582 356 568 387 562C423 553 423 579 422 604C419 659 412 700 400 726C391 742 380 750 367 747C354 743 344 737 334 733C319 725 315 731 325 747C344 776 358 801 370 821C378 834 390 832 402 823C432 798 457 747 470 663C478 605 485 570 494 559C500 550 502 543 499 539C493 531 475 522 446 511C434 506 423 508 412 516C398 524 359 535 297 550C286 552 283 585 294 583Z", "4": "M656 712C692 765 766 871 842 920C897 955 935 958 952 949C965 940 972 924 966 896C960 874 950 825 944 746C942 729 941 719 937 718C934 717 931 724 927 738C909 794 894 829 881 838C871 844 850 834 822 812C765 767 728 725 690 672C678 655 668 639 658 622C612 545 582 455 563 361C559 345 556 329 553 313C536 233 535 167 550 117C555 97 543 79 511 62C485 47 465 43 452 46C438 48 433 59 444 79C460 108 473 138 479 171C487 223 497 275 510 327C513 341 517 357 521 372C549 486 583 576 629 666C637 682 645 696 656 712Z", "5": "M629 666C594 718 544 757 495 801C490 805 489 809 494 812C499 814 506 813 514 810C571 783 607 761 656 712C668 699 680 686 690 672C734 604 753 562 767 529C773 512 779 496 790 481C794 474 795 466 792 460C787 452 774 443 752 431C737 422 726 419 719 421C708 423 703 431 707 442C722 488 677 588 658 622C649 637 638 651 629 666Z", "6": "M668 155C705 186 733 208 758 214C768 216 778 210 783 200C787 190 786 179 782 168C772 141 744 123 700 117C670 112 652 112 648 115C644 117 643 121 646 130C648 138 656 145 668 155Z"}}, "\u98db": {"target": 1, "expr": "\u300c\u98db\u300d\u306e1\u753b\u76ee\u306f\u5de6\u4e0a\u306e\u8907\u96d1\u306a\u300c\u30af\u300d\u306e\u5f62\u3067\u3059\u3002\u8907\u6570\u306e\u66f2\u7dda\u3067\u69cb\u6210\u3055\u308c\u3066\u3044\u307e\u3059\u3002", "paths": {"1": "M364 140C351 141 347 142 352 150C357 158 368 168 389 177C404 184 420 183 437 178C505 153 553 136 581 130C595 126 606 128 613 136C618 142 619 152 619 166C618 344 691 454 838 495C846 497 856 498 866 498C880 496 884 487 881 471C873 437 869 395 866 345C865 340 863 336 860 334C857 332 854 334 852 343C846 361 842 380 835 400C829 414 820 419 809 420C800 420 781 415 754 399C719 377 697 350 684 321C669 288 666 245 673 193C676 168 683 147 700 132C708 124 710 118 704 110C697 101 685 92 668 83C649 73 627 77 596 88C524 113 446 130 364 140Z", "2": "M737 231C771 199 797 176 817 165C825 160 828 156 826 151C821 142 813 135 802 127C790 118 778 114 767 116C759 116 755 122 758 133C761 143 749 174 720 228C717 233 732 234 737 231Z", "3": "M720 228C707 225 697 223 689 222C684 221 681 223 682 229C682 235 686 239 693 243C725 259 762 280 802 308C811 314 819 318 827 318C831 318 833 315 836 310C839 303 836 291 826 272C816 254 792 241 751 233C723 227 741 231 737 231C731 230 720 228 720 228Z", "4": "M467 491C466 509 466 528 466 548C462 684 452 771 442 810C434 839 445 871 468 906C476 918 481 928 488 931C496 933 502 927 506 918C514 895 515 873 515 852C509 717 507 593 510 480C511 453 511 453 511 439C512 368 515 317 521 287C522 278 521 271 516 267C499 252 484 242 470 236C462 232 454 234 448 240C444 242 445 247 450 254C462 271 471 338 468 453C467 478 467 478 467 491Z", "5": "M322 367C355 350 378 338 393 335C407 331 412 323 407 312C401 299 390 289 377 278C364 267 354 262 346 262C338 261 335 265 336 274C336 294 289 336 200 408C191 414 195 424 205 421C240 409 267 394 290 383C311 372 311 372 322 367Z", "6": "M367 482C367 478 368 456 376 417C378 402 375 393 362 386C345 377 332 371 322 367C311 363 283 374 290 383C304 397 313 436 309 498C307 526 307 526 306 540C295 685 252 793 169 861C149 877 136 888 134 895C132 899 136 901 144 902C168 903 204 882 250 836C300 784 334 706 352 603C356 578 360 551 363 522C366 495 366 495 367 482Z", "7": "M510 480C547 470 566 464 573 468C579 471 578 477 579 490C582 678 638 805 734 876C777 908 842 938 933 956C948 959 963 956 974 949C981 943 980 930 975 914C961 873 950 817 938 748C936 739 932 734 928 732C923 729 921 733 919 743C901 815 889 857 880 864C868 872 849 868 825 858C743 823 689 771 663 701C647 660 638 618 636 576C633 530 640 493 658 467C664 458 665 451 661 445C654 437 635 424 602 410C592 405 581 408 569 415C554 422 535 431 511 439C482 448 482 448 468 453C438 462 405 471 367 482C328 493 328 493 309 498C276 506 219 519 172 526C157 527 147 529 142 533C135 536 135 541 142 550C148 558 161 564 180 569C196 573 210 573 223 568C249 557 277 549 306 540C344 528 344 528 363 522C395 511 430 500 467 491C496 484 496 484 510 480Z", "8": "M721 618C753 585 777 561 795 549C803 543 806 539 803 534C798 526 789 518 778 511C765 503 754 500 742 502C734 503 730 508 734 520C737 530 727 561 703 613C700 618 717 623 721 618Z", "9": "M703 613C684 607 668 605 657 603C652 601 650 603 651 609C651 615 655 621 662 625C697 645 739 670 784 702C794 709 802 715 810 715C814 715 817 711 820 706C824 697 821 684 811 665C800 646 773 631 729 619C726 618 723 618 721 618C715 618 709 614 703 613Z"}}, "\u7d04": {"target": 3, "expr": "\u300c\u7d04\u300d\u306e3\u753b\u76ee\u306f\u3001\u3044\u3068\u3078\u3093\u306e\u4e0b\u306e\u70b9\u306e1\u3064\u76ee\u3067\u3059\u3002", "paths": {"1": "M358 375Q312 375 271 375Q243 375 258 358Q334 252 404 174Q420 158 418 150Q417 134 379 99Q363 84 344 86Q332 89 338 105Q351 148 253 300Q231 334 190 366Q169 379 171 393Q175 412 189 432Q199 444 213 437Q249 415 337 402C348 400 369 375 358 375Z", "2": "M421 485Q363 498 300 521Q282 528 293 513Q336 456 434 344Q462 307 488 287Q501 277 495 268Q485 249 453 229Q437 219 428 222Q418 225 420 240Q423 282 358 375C344 393 344 393 337 402Q240 528 218 539Q205 548 207 561Q208 574 234 593Q244 605 259 592Q325 540 430 503C436 501 428 484 421 485Z", "3": "M430 503Q442 527 461 534Q474 538 484 523Q488 511 484 490Q475 460 420 435Q413 431 408 442Q405 448 421 485C427 497 427 497 430 503Z", "4": "M156 712Q177 755 197 807Q204 826 220 832Q230 836 241 826Q251 814 257 782Q261 757 236 723Q170 654 153 653Q146 654 142 668Q141 680 156 712Z", "5": "M301 685Q328 743 344 750Q354 751 361 743Q370 733 370 705Q370 681 310 644Q298 637 293 637Q287 638 285 650Q285 660 301 685Z", "6": "M395 621Q422 672 449 691Q462 697 472 687Q479 677 480 662Q477 623 412 591Q399 584 390 585Q386 585 385 596Q384 606 395 621Z", "7": "M619 369Q625 360 633 352Q676 301 723 224Q742 188 761 171Q770 159 765 145Q761 132 730 109Q702 90 681 91Q662 94 671 116Q683 140 675 161Q651 231 612 297Q575 361 522 432Q512 442 510 449Q506 461 521 458Q539 454 603 387C614 375 614 375 619 369Z", "8": "M603 387Q607 391 616 396Q638 409 658 402Q823 363 829 379Q839 398 838 447Q834 627 805 723Q792 784 772 803Q760 816 735 810Q695 798 661 787Q636 780 654 803Q706 855 736 897Q748 919 771 912Q793 908 817 876Q889 792 897 490Q898 423 922 382Q938 360 928 351Q913 332 878 318Q854 306 794 332Q676 365 619 369C611 369 597 382 603 387Z", "9": "M573 552Q604 586 637 626Q650 642 666 643Q678 644 685 631Q692 616 687 584Q681 545 575 501Q559 495 552 497Q546 500 546 514Q549 526 573 552Z"}}, "\u533a": {"target": 3, "expr": "\u300c\u533a\u300d\u306e3\u753b\u76ee\u306f\u3001\u5de6\u5074\u306e\u7e26\u7dda\u3067\u3059\u3002\u56db\u89d2\u3044\u67a0\u3092\u4f5c\u308a\u307e\u3059\u3002", "paths": {"1": "M309 225Q345 244 428 234Q551 213 681 193Q744 180 753 172Q763 163 759 154Q752 141 719 130Q685 123 581 154Q428 187 310 196C300 196 300 221 309 225Z", "2": "M619 527Q653 475 687 399Q700 371 719 343Q728 333 722 322Q716 310 684 291Q662 278 652 279Q637 282 638 298Q644 388 575 495C558 521 558 521 549 534Q480 618 352 713Q345 720 351 724Q358 727 371 723Q441 696 502 651Q551 617 587 571C608 542 608 542 619 527Z", "3": "M587 571Q731 712 735 713Q742 714 749 706Q759 694 748 658Q738 613 619 527C590 506 590 506 575 495Q473 422 416 388Q409 384 407 394Q406 406 415 414Q479 468 549 534C574 559 574 559 587 571Z", "4": "M310 196Q283 169 240 165Q227 164 218 170Q208 177 223 195Q254 234 243 598Q228 823 197 847Q175 866 188 884Q194 900 210 913Q225 925 247 910Q325 850 723 861Q781 862 812 868Q837 872 850 866Q862 859 862 852Q861 837 827 815Q793 794 772 794Q732 795 416 829Q295 847 286 834Q274 822 285 716Q285 532 304 275Q305 239 309 225C311 215 318 202 310 196Z"}}, "\u52c7": {"target": 4, "expr": "\u300c\u52c7\u300d\u306e4\u753b\u76ee\u306f\u3001\u30de\u306e\u5f62\u3092\u3057\u305f\u90e8\u5206\u306e2\u753b\u76ee\uff08\u6a2a\u304b\u3089\u6298\u308c\uff09\u3067\u3059\u3002", "paths": {"1": "M547 223C621 174 670 147 694 142C707 139 711 132 709 120C706 109 686 89 642 63C630 55 616 54 601 59C552 74 491 90 420 109C401 113 369 116 323 113C308 112 302 119 308 132C311 141 321 149 334 157C354 169 374 163 399 155C519 111 586 100 597 106C604 110 609 117 604 125C583 152 558 179 534 210C530 214 542 227 547 223Z", "2": "M554 260C556 243 554 230 547 223C538 214 538 214 534 210C524 200 500 192 464 186C455 184 450 184 448 186C445 188 441 193 446 198C477 232 499 244 523 264C531 270 554 270 554 260Z", "3": "M305 293C291 287 277 282 263 280C258 279 254 280 251 284C246 288 247 292 254 300C282 332 303 391 317 478C323 519 339 548 367 558C377 561 385 553 384 540C382 521 382 521 381 512C379 500 344 364 340 329C337 313 321 299 305 293Z", "4": "M655 511C655 515 655 519 657 523C659 533 666 539 676 539C686 538 695 533 701 523C713 510 730 472 752 409C766 373 788 346 817 328C831 318 833 307 821 296C808 283 784 265 747 248C713 232 669 245 554 260C533 263 533 263 523 264C493 267 339 290 305 293C289 296 324 335 340 329C354 321 399 313 475 305C500 302 500 302 513 301C623 286 689 283 709 293C717 298 718 312 712 335C687 420 670 471 661 488C660 488 660 488 660 489C656 495 655 503 655 511Z", "5": "M539 378C540 350 546 329 540 320C533 310 526 306 513 301C501 296 468 294 475 305C488 324 487 345 489 389C490 409 490 409 490 419C490 439 490 465 492 497C492 511 533 504 533 490C533 462 535 435 537 411C538 389 538 389 539 378Z", "6": "M537 411Q580 405 619 400Q640 397 633 387Q623 375 601 371Q580 368 543 376Q540 376 539 378C506 385 506 385 489 389Q444 398 403 407Q388 410 406 421Q416 428 438 426Q463 422 490 419C521 414 521 414 537 411Z", "7": "M384 540C386 540 390 541 396 540C450 529 537 519 655 511C663 511 666 493 660 489C620 459 575 482 533 490C506 495 506 495 492 497C452 503 415 508 381 512C372 514 375 540 384 540Z", "8": "M490 653C545 641 598 634 646 629C668 626 681 629 685 637C690 647 689 663 684 688C668 756 653 805 634 833C618 855 599 864 579 858C560 852 544 843 529 836C511 828 506 836 519 853C546 888 566 916 580 941C589 958 602 958 618 950C662 925 705 861 735 752C749 699 761 663 779 647C789 637 793 629 788 620C781 609 758 594 720 574C704 565 688 567 673 576C648 589 594 602 510 617C461 626 461 626 437 630C364 642 297 646 235 648C220 648 212 651 210 659C208 665 217 672 236 684C256 696 273 701 290 697C335 684 380 675 423 667C468 658 468 658 490 653Z", "9": "M423 667C390 752 304 834 185 922C178 926 178 930 183 933C187 935 194 934 202 932C244 917 283 894 322 868C383 824 435 751 490 653C503 629 503 629 510 617C514 608 519 599 525 593C530 586 533 580 529 573C525 565 512 555 493 543C478 533 467 529 461 531C452 532 447 539 448 549C448 575 447 602 437 630C428 655 428 655 423 667Z"}}, "\u6319": {"target": 5, "expr": "\u300c\u6319\u300d\u306e5\u753b\u76ee\u306f\u3001\u4e0a\u90e8\u306e\u300c\u30c4\u300d\u306e3\u3064\u76ee\u306e\u70b9\u3067\u3059\u3002", "paths": {"1": "M304 232C318 246 334 262 351 282C359 290 368 295 380 296C385 296 392 291 397 283C401 273 399 257 395 238C391 224 380 214 362 205C320 185 293 175 280 181C275 182 274 188 276 198C277 203 287 215 304 232Z", "2": "M437 151C453 166 470 183 487 203C495 211 505 216 516 216C522 216 529 212 533 203C536 193 534 177 530 158C527 144 516 132 496 124C449 102 420 95 412 101C408 103 406 108 408 118C408 123 419 135 437 151Z", "3": "M583 314C647 233 695 174 732 143C741 135 745 130 742 124C735 114 725 103 710 95C693 84 678 80 663 83C652 84 650 92 654 106C656 113 657 125 653 137C633 184 600 244 556 318C551 325 578 321 583 314Z", "4": "M593 353C653 347 720 344 798 346C845 346 874 345 879 337C883 329 878 319 868 311C831 283 801 273 775 279C724 289 660 302 583 314C565 317 565 317 556 318C537 320 286 355 165 369C150 370 147 377 159 389C180 410 205 416 231 410C263 401 297 391 334 386C355 383 355 383 365 381C420 372 540 357 570 355C585 354 585 354 593 353Z", "5": "M334 386C358 466 178 632 70 705C65 708 64 713 71 713C163 699 274 598 366 485C395 450 411 438 412 425C412 407 390 390 365 381C355 377 332 376 334 386Z", "6": "M570 355C570 361 575 367 581 375C640 452 701 527 766 599C794 630 862 639 973 626C985 624 992 623 994 620C995 615 992 611 982 607C864 552 799 524 790 518C747 490 664 428 593 353C588 347 568 347 570 355Z", "7": "M498 524C519 517 564 505 587 500C603 495 612 487 599 476C569 450 544 437 526 439C520 439 519 445 519 451C515 473 457 501 349 546C344 548 344 555 349 556C361 557 447 539 469 533C488 527 488 527 498 524Z", "8": "M545 627C612 614 647 605 650 603C655 598 655 593 654 590C649 583 639 577 625 573C607 568 581 577 541 588C508 597 508 597 491 601C466 607 391 616 356 619C334 620 331 629 347 637C381 654 417 650 496 636C529 630 529 630 545 627Z", "9": "M552 730C593 726 668 725 776 725C788 724 796 722 799 717C802 710 799 700 789 693C751 662 718 661 688 669C661 675 574 688 550 693C518 698 518 698 502 701C469 706 313 724 220 735C207 736 205 742 214 753C222 761 232 768 244 771C256 774 268 774 279 772C357 752 432 739 504 734C536 731 536 731 552 730Z", "10": "M504 734C507 791 501 831 489 852C480 867 396 851 376 848C370 847 367 848 366 851C364 853 367 857 374 862C415 894 449 922 474 948C481 955 488 957 493 957C498 955 507 951 518 942C541 919 554 883 554 831C554 807 554 772 552 730C551 705 551 705 550 693C548 663 546 641 545 627C542 601 542 601 541 588C536 540 548 545 498 524C489 520 463 525 469 533C477 543 486 566 491 601C494 624 494 624 496 636C499 659 500 680 502 701C503 723 503 723 504 734Z"}}, "\u529b": {"target": 2, "expr": "\u300c\u529b\u300d\u306e2\u753b\u76ee\u306f\u3001\u53f3\u4e0b\u3078\u5927\u304d\u304f\u30cf\u30cd\u308b\u753b\u3067\u3059\u3002", "paths": {"1": "M521 375C573 365 626 356 679 352C695 350 705 355 709 363C714 375 715 397 712 430C698 548 679 637 656 700C641 738 630 763 617 776C608 784 594 786 576 780C551 772 527 763 505 756C488 750 484 756 497 771C529 808 556 838 573 867C581 882 590 886 606 884C620 881 635 871 654 853C704 801 744 678 767 479C772 434 782 399 801 374C813 357 816 345 810 337C798 322 777 310 751 297C731 287 712 286 691 295C644 312 589 327 527 339C488 346 488 346 468 350C376 367 316 370 241 368C224 367 216 368 216 378C215 386 223 395 240 408C260 423 281 428 303 422C355 407 408 395 461 386C501 379 501 379 521 375Z", "2": "M461 386C422 583 312 711 161 812C148 820 135 830 123 840C112 848 112 853 123 854C133 855 153 850 182 838C239 813 287 778 330 739C390 684 418 642 451 580C479 525 514 414 521 375C525 351 525 351 527 339C544 234 562 173 573 155C580 140 577 130 565 122C525 95 495 82 474 90C463 93 460 102 466 114C485 156 490 235 468 350C463 374 463 374 461 386Z"}}};
+
+let currentIdx = 0;
+let score = 0;
+let timerId = null;
+let timeLeft = 15;
+let shuffledKeys = [];
+
+function startGame() {
+    document.getElementById('start-view').classList.add('hidden');
+    document.getElementById('quiz-view').classList.remove('hidden');
+    shuffledKeys = Object.keys(kanjiDatabase).sort(() => Math.random() - 0.5);
+    currentIdx = 0;
+    score = 0;
+    showQuestion();
+}
+
+function showQuestion() {
+    const char = shuffledKeys[currentIdx];
+    const data = kanjiDatabase[char];
+    document.getElementById('q-num').textContent = currentIdx + 1;
+    document.getElementById('feedback').textContent = "";
+    document.getElementById('explanation-box').classList.add('hidden');
+    document.getElementById('next-btn').classList.add('hidden');
+    
+    // SVG生成
+    let svgHtml = `<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">`;
+    
+    // 1. 背景：全画をグレーのストロークで描画
+    Object.entries(data.paths).forEach(([strokeNum, pathData]) => {
+        svgHtml += `<path d="${pathData}" stroke="#ccc" stroke-width="80" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    });
+    
+    // 2. ハイライト：対象の画だけを赤で重ねて描画
+    const targetPath = data.paths[data.target];
+    if(targetPath) {
+        svgHtml += `<path d="${targetPath}" stroke="#ff4d4d" stroke-width="80" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    
+    svgHtml += `</svg>`;
+    document.getElementById('kanji-target').innerHTML = svgHtml;
+
+    renderChoices(data.target);
+    startTimer();
+}
+
+function renderChoices(correct) {
+    const box = document.getElementById('choices-box');
+    box.innerHTML = "";
+    let opts = [correct];
+    while(opts.length < 4) {
+        let r = Math.max(1, correct + Math.floor(Math.random() * 7) - 3);
+        if(!opts.includes(r)) opts.push(r);
+    }
+    opts.sort((a, b) => a - b).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-choice';
+        btn.textContent = opt + "画目";
+        btn.onclick = () => checkAnswer(opt, btn);
+        box.appendChild(btn);
+    });
+}
+
+function startTimer() {
+    timeLeft = 15;
+    document.getElementById('timer').style.width = "100%";
+    clearInterval(timerId);
+    timerId = setInterval(() => {
+        timeLeft -= 0.1;
+        document.getElementById('timer').style.width = (timeLeft / 15 * 100) + "%";
+        if(timeLeft <= 0) { clearInterval(timerId); checkAnswer(-1, null); }
+    }, 100);
+}
+
+function checkAnswer(selected, btn) {
+    clearInterval(timerId);
+    const char = shuffledKeys[currentIdx];
+    const correct = kanjiDatabase[char].target;
+    const allBtns = document.querySelectorAll('.btn-choice');
+    allBtns.forEach(b => b.disabled = true);
+
+    if(selected === correct) {
+        score++;
+        if(btn) btn.classList.add('correct');
+        document.getElementById('feedback').innerHTML = "<span style='color:var(--success)'>⭕ 正解！</span>";
+    } else {
+        if(btn) btn.classList.add('wrong');
+        document.getElementById('feedback').innerHTML = "<span style='color:var(--accent)'>❌ まちがい</span>";
+        allBtns.forEach(b => { if(parseInt(b.textContent) === correct) b.classList.add('correct'); });
+    }
+
+    const expBox = document.getElementById('explanation-box');
+    expBox.innerHTML = "<strong>【解説】</strong> " + kanjiDatabase[char].expr;
+    expBox.classList.remove('hidden');
+    document.getElementById('next-btn').classList.remove('hidden');
+}
+
+function nextQuestion() {
+    currentIdx++;
+    if(currentIdx < shuffledKeys.length) { 
+        showQuestion(); 
+    } else { 
+        showResult(); 
+    }
+}
+
+function createConfetti() {
+    const colors = ['#ff6b6b', '#ffd93d', '#6bcf7f', '#4d96ff', '#ff6b9d', '#a78bfa'];
+    for(let i = 0; i < 150; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.top = '-10px';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0%';
+        document.body.appendChild(confetti);
+        
+        const duration = 2.5 + Math.random() * 1.5;
+        const xDist = (Math.random() - 0.5) * 300;
+        confetti.animate([
+            { transform: 'translateY(0) translateX(0) rotate(0deg)', opacity: 1 },
+            { transform: `translateY(${window.innerHeight + 20}px) translateX(${xDist}px) rotate(${Math.random() * 1080}deg)`, opacity: 0 }
+        ], { duration: duration * 1000, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' });
+        
+        setTimeout(() => confetti.remove(), duration * 1000);
+    }
+}
+
+function showResult() {
+    document.getElementById('quiz-view').classList.add('hidden');
+    document.getElementById('result-view').classList.remove('hidden');
+    document.getElementById('final-score').textContent = score === 10 ? "🌟 10 / 10 点 🌟" : score + " / 10 点";
+    
+    // 全問正解時のみ激しい演出
+    if(score === 10) {
+        createConfetti();
+        // 画面を激しく振動させる
+        for(let i = 0; i < 15; i++) {
+            setTimeout(() => {
+                const x = (Math.random() - 0.5) * 20;
+                const y = (Math.random() - 0.5) * 20;
+                document.body.style.transform = `translate(${x}px, ${y}px)`;
+            }, i * 40);
+        }
+        setTimeout(() => { document.body.style.transform = 'translate(0, 0)'; }, 600);
+    }
+}
+</script>
+
+</body>
+</html>
